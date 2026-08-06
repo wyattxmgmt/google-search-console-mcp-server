@@ -1,0 +1,9 @@
+node_modules/
+dist/
+scripts/*.js
+.env
+*.log
+.gsc-token.json
+gsc-service-account*.json
+oauth-credentials*.json
+*.pem
