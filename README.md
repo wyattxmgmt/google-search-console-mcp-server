@@ -24,6 +24,8 @@ An [MCP](https://modelcontextprotocol.io) server for Google Search Console. Conn
 ## 1. Create a Google Cloud project and enable the API
 
 1. Go to the [Google Cloud Console](https://console.cloud.google.com/) and create a new project (top bar → project dropdown → **New Project**). Give it any name, e.g. `GSC Connection`.
+
+   ![Creating a new Google Cloud project](docs/screenshots/01-create-project.jpg)
 2. With that project selected, open **APIs & Services → Library**, search **"Google Search Console API"**, and click **Enable**.
 
 Everything below branches by auth method — pick one.
@@ -38,10 +40,14 @@ Uses your own Google login, so it automatically sees every property you personal
 
 1. Go to **APIs & Services → OAuth consent screen** (in the newer Cloud Console this is under **Google Auth Platform → Branding**, part of a 4-step setup wizard).
 2. **App information**: enter an app name (e.g. `GSC MCP Server`) and your email as the support email → **Next**.
+
+   ![OAuth consent screen App Information step](docs/screenshots/05-oauth-consent-branding.jpg)
 3. **Audience**: choose **External** → **Next**.
 4. **Contact information**: enter your email → **Next**.
 5. **Finish**: accept the policy → **Create**.
 6. On the **Audience** page that follows, scroll to **Test users → Add users**, and add your own Google account's email. While the app is unpublished ("Testing" status), only test users can complete the login — this is expected and fine to leave as-is indefinitely for personal use.
+
+   ![Adding a test user under Audience settings](docs/screenshots/02-oauth-test-users.jpg)
 
 **Create the OAuth client:**
 
@@ -52,8 +58,12 @@ Uses your own Google login, so it automatically sees every property you personal
    ```
    http://localhost:53682/oauth2callback
    ```
+
+   ![Creating the OAuth client ID as a Web application](docs/screenshots/04-create-oauth-client.jpg)
 5. Click **Create**, then download the client JSON (via the download icon next to the client in the **Clients** list).
 6. Save the downloaded file into this project's folder as `oauth-credentials.json`.
+
+   ![oauth-credentials.json saved in the project folder](docs/screenshots/06-credentials-file-location.jpg)
 
 **Configure and authorize:**
 
@@ -120,6 +130,8 @@ The current Claude Desktop app manages local MCP servers under **Settings → De
    ```
 3. Save, then **fully quit** Claude Desktop (not just close the window — use the tray/taskbar icon) and reopen it.
 4. Check **Settings → Developer → Local MCP servers** again — `gsc` should show status **running**.
+
+   ![gsc server showing status running under Local MCP servers](docs/screenshots/03-desktop-local-mcp-servers.jpg)
 
 ### Claude Code
 
