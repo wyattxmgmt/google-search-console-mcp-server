@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "gsc": {
+      "command": "node",
+      "args": ["--env-file=.env", "dist/index.js"],
+      "cwd": "/absolute/path/to/gsc-mcp-server"
+    }
+  }
+}

@@ -9,9 +9,9 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "start": "node dist/index.js",
-    "dev": "tsx src/index.ts",
-    "auth": "tsx scripts/authorize.ts"
+    "start": "node --env-file=.env dist/index.js",
+    "dev": "tsx --env-file=.env src/index.ts",
+    "auth": "tsx --env-file=.env scripts/authorize.ts"
   },
   "files": [
     "dist"

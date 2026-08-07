@@ -7,3 +7,4 @@ scripts/*.js
 gsc-service-account*.json
 oauth-credentials*.json
 *.pem
+.mcp.json

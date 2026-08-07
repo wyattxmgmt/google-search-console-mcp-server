@@ -21,51 +21,66 @@ An [MCP](https://modelcontextprotocol.io) server for Google Search Console. Conn
 
 ---
 
-## 1. Set up a Google Cloud project
+## 1. Create a Google Cloud project and enable the API
 
-You need a Google Cloud project with the Search Console API enabled, plus one set of credentials. Skip to [2a](#2a-option-a--service-account-recommended-for-most-setups) or [2b](#2b-option-b--oauth-20-use-this-if-you-cant-add-a-service-account-as-a-user) once this part is done.
+1. Go to the [Google Cloud Console](https://console.cloud.google.com/) and create a new project (top bar → project dropdown → **New Project**). Give it any name, e.g. `GSC Connection`.
+2. With that project selected, open **APIs & Services → Library**, search **"Google Search Console API"**, and click **Enable**.
 
-1. Go to the [Google Cloud Console](https://console.cloud.google.com/) and create a new project (or pick an existing one).
-2. Open **APIs & Services → Library**, search for **"Google Search Console API"**, and click **Enable**.
-
-That's it for the shared setup — everything below branches by auth method.
+Everything below branches by auth method — pick one.
 
 ---
 
-## 2a. Option A — Service account (recommended for most setups)
-
-No browser login required once configured; good for servers, CI, or anyone who doesn't want a token to expire.
-
-1. In Cloud Console, go to **APIs & Services → Credentials → Create Credentials → Service account**.
-2. Give it any name (e.g. `gsc-mcp`) and click **Done** (no roles needed at the project level).
-3. Open the new service account → **Keys** tab → **Add Key → Create new key → JSON**. This downloads a `.json` key file — save it somewhere safe, e.g. `./gsc-service-account.json` in this project (it's already gitignored).
-4. Copy the service account's **email address** (looks like `gsc-mcp@your-project.iam.gserviceaccount.com`).
-5. Go to [Google Search Console](https://search.google.com/search-console), open the property you want to expose, go to **Settings → Users and permissions → Add user**, and add the service account's email as a **Full** user.
-6. In `.env` (copy from `.env.example`):
-   ```
-   GSC_SERVICE_ACCOUNT_KEY_PATH=./gsc-service-account.json
-   ```
-
-Repeat step 5 for every additional property you want this server to see.
-
-## 2b. Option B — OAuth 2.0 (use this if you can't add a service account as a user)
+## 2a. Option A — OAuth 2.0 (recommended if this is just for you)
 
 Uses your own Google login, so it automatically sees every property you personally have access to. Requires a one-time browser authorization.
 
-1. In Cloud Console, go to **APIs & Services → OAuth consent screen**. Choose **External** (or Internal if using Workspace), fill in the required fields, and add your own email as a **test user**. Publishing status can stay "Testing."
-2. Go to **APIs & Services → Credentials → Create Credentials → OAuth client ID**.
-   - Application type: **Web application** (not "Desktop" — the CLI login flow here uses a fixed local redirect).
-   - Under **Authorized redirect URIs**, add: `http://localhost:53682/oauth2callback`
-3. Download the resulting client JSON and save it, e.g. as `./oauth-credentials.json`.
-4. In `.env`:
+**Configure the consent screen:**
+
+1. Go to **APIs & Services → OAuth consent screen** (in the newer Cloud Console this is under **Google Auth Platform → Branding**, part of a 4-step setup wizard).
+2. **App information**: enter an app name (e.g. `GSC MCP Server`) and your email as the support email → **Next**.
+3. **Audience**: choose **External** → **Next**.
+4. **Contact information**: enter your email → **Next**.
+5. **Finish**: accept the policy → **Create**.
+6. On the **Audience** page that follows, scroll to **Test users → Add users**, and add your own Google account's email. While the app is unpublished ("Testing" status), only test users can complete the login — this is expected and fine to leave as-is indefinitely for personal use.
+
+**Create the OAuth client:**
+
+1. Go to **Clients** (left sidebar) → **Create client**.
+2. **Application type: Web application** (not "Desktop" — this project's local auth flow expects a fixed redirect URI, which only the Web application type lets you set).
+3. Name it anything, e.g. `GSC MCP`.
+4. Under **Authorized redirect URIs**, click **Add URI** and enter exactly:
    ```
-   GSC_OAUTH_CREDENTIALS_PATH=./oauth-credentials.json
+   http://localhost:53682/oauth2callback
    ```
-5. Run the one-time authorization:
+5. Click **Create**, then download the client JSON (via the download icon next to the client in the **Clients** list).
+6. Save the downloaded file into this project's folder as `oauth-credentials.json`.
+
+**Configure and authorize:**
+
+7. Copy `.env.example` to `.env` and set (use **absolute paths** — see the note below):
+   ```
+   GSC_OAUTH_CREDENTIALS_PATH=/absolute/path/to/gsc-mcp-server/oauth-credentials.json
+   GSC_OAUTH_TOKEN_PATH=/absolute/path/to/gsc-mcp-server/.gsc-token.json
+   ```
+8. Run the one-time login:
    ```bash
    npm run auth
    ```
-   This opens a URL for you to visit — log in, grant access, and the CLI will save a token to `.gsc-token.json`. You won't need to repeat this unless you delete the token or revoke access.
+   This prints a URL — open it in your browser, log in with the account you added as a test user, and approve access. The CLI saves a token to `.gsc-token.json` and you're done; you won't need to repeat this unless the token is deleted or access is revoked.
+
+> **Why absolute paths?** `.env` paths are resolved relative to the *current working directory of whatever process launches the server* — that's your shell when you run `npm run dev`, but it's a different, unpredictable directory when an app like Claude Desktop spawns the server for you. Relative paths (`./oauth-credentials.json`) can silently fail to resolve in that case, causing an unexplained "no credentials" error. Absolute paths always work regardless of who launches the process.
+
+## 2b. Option B — Service account (no browser login, better for servers/CI)
+
+1. In Cloud Console, go to **APIs & Services → Credentials → Create Credentials → Service account**.
+2. Give it any name (e.g. `gsc-mcp`) and click **Done** (no project-level roles needed).
+3. Open the new service account → **Keys** tab → **Add Key → Create new key → JSON**. Save the downloaded file into this project's folder, e.g. `gsc-service-account.json`.
+4. Copy the service account's **email address** (looks like `gsc-mcp@your-project.iam.gserviceaccount.com`).
+5. In [Google Search Console](https://search.google.com/search-console), open the property → **Settings → Users and permissions → Add user** → add the service account's email as a **Full** user. Repeat for every property you want this server to see.
+6. In `.env` (absolute path, same reasoning as above):
+   ```
+   GSC_SERVICE_ACCOUNT_KEY_PATH=/absolute/path/to/gsc-mcp-server/gsc-service-account.json
+   ```
 
 ---
 
@@ -75,48 +90,59 @@ Uses your own Google login, so it automatically sees every property you personal
 git clone https://github.com/wyattxmgmt/gsc-mcp-server.git
 cd gsc-mcp-server
 npm install
-cp .env.example .env   # then edit .env per section 2a or 2b above
 npm run build
 ```
 
-If you're using OAuth, also run `npm run auth` now (see step 5 above).
+(You should already have `.env` set up from section 2a or 2b above.)
 
 ---
 
 ## 4. Connect it to an MCP client
 
-### Claude Desktop / Claude Code
+### Claude Desktop
 
-Add this to your MCP config (`claude_desktop_config.json` for Claude Desktop, or `.mcp.json` for Claude Code):
+The current Claude Desktop app manages local MCP servers under **Settings → Developer → Local MCP servers**, *not* under **Settings → Connectors** (Connectors there is for remote/hosted MCP servers reachable over HTTPS — a locally-run server like this one won't show up there).
 
+1. Open **Settings → Developer → Local MCP servers → Edit Config**. This opens `claude_desktop_config.json` directly.
+2. Add a `mcpServers` entry (merge with whatever's already in the file — don't replace it):
+   ```json
+   {
+     "mcpServers": {
+       "gsc": {
+         "command": "node",
+         "args": [
+           "--env-file=/absolute/path/to/gsc-mcp-server/.env",
+           "/absolute/path/to/gsc-mcp-server/dist/index.js"
+         ]
+       }
+     }
+   }
+   ```
+3. Save, then **fully quit** Claude Desktop (not just close the window — use the tray/taskbar icon) and reopen it.
+4. Check **Settings → Developer → Local MCP servers** again — `gsc` should show status **running**.
+
+### Claude Code
+
+Copy `.mcp.json.example` to `.mcp.json` in this project and fill in the absolute path:
 ```json
 {
   "mcpServers": {
     "gsc": {
       "command": "node",
-      "args": ["/absolute/path/to/gsc-mcp-server/dist/index.js"],
-      "env": {
-        "GSC_SERVICE_ACCOUNT_KEY_PATH": "/absolute/path/to/gsc-service-account.json"
-      }
+      "args": ["--env-file=.env", "dist/index.js"],
+      "cwd": "/absolute/path/to/gsc-mcp-server"
     }
   }
 }
 ```
-
-For OAuth mode, swap the `env` block for:
-
-```json
-"env": {
-  "GSC_OAUTH_CREDENTIALS_PATH": "/absolute/path/to/oauth-credentials.json",
-  "GSC_OAUTH_TOKEN_PATH": "/absolute/path/to/.gsc-token.json"
-}
+Open Claude Code in this directory — it'll prompt you to approve the project-scoped `gsc` server on first load. To make it available in every session regardless of directory, register it globally instead:
+```bash
+claude mcp add gsc --scope user -- node --env-file=/absolute/path/to/gsc-mcp-server/.env /absolute/path/to/gsc-mcp-server/dist/index.js
 ```
-
-Restart the client. You should see the `gsc` server's tools (list_sites, query_search_analytics, etc.) available in a new chat.
 
 ### Any other MCP client
 
-The server speaks standard MCP over stdio — point your client at `node dist/index.js` with the same environment variables set, and it will work the same way.
+The server speaks standard MCP over stdio — point your client at `node dist/index.js` with the same environment variables set (or `--env-file`), and it will work the same way.
 
 ---
 
@@ -130,10 +156,12 @@ The server speaks standard MCP over stdio — point your client at `node dist/in
 
 ## Troubleshooting
 
-- **"No credentials configured"** — you need exactly one of `GSC_SERVICE_ACCOUNT_KEY_PATH` or `GSC_OAUTH_CREDENTIALS_PATH` set.
+- **"No credentials configured"** — you need exactly one of `GSC_SERVICE_ACCOUNT_KEY_PATH` or `GSC_OAUTH_CREDENTIALS_PATH` set in `.env`.
 - **"No cached OAuth token found"** — run `npm run auth` first.
-- **Empty results from `list_sites`** — the account/service-account tied to your credentials hasn't been added as a user on any property in Search Console (see step 5 in [2a](#2a-option-a--service-account-recommended-for-most-setups)).
+- **Works with `npm run dev` but fails/times out when launched by Claude Desktop** — almost always relative paths in `.env`. Switch to absolute paths (see the callout in [2a](#2a-option-a--oauth-20-recommended-if-this-is-just-for-you)).
+- **Empty results from `list_sites`** — the account/service-account tied to your credentials hasn't been added as a user on any property in Search Console.
 - **403 errors on a specific site** — double check the exact `siteUrl` format Search Console uses for that property (e.g. `sc-domain:example.com` for domain properties vs. `https://example.com/` for URL-prefix properties) — see it via `list_sites`.
+- **Google shows "app isn't verified" / blocks login** — expected while the OAuth consent screen is in "Testing" status. Make sure the Google account you're logging in with was added under **Audience → Test users**.
 
 ## Development
 
