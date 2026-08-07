@@ -1,12 +1,17 @@
 {
   "name": "gsc-mcp-server",
   "version": "0.1.0",
-  "description": "MCP server for Google Search Console — query search analytics, inspect URLs, and manage sitemaps from any MCP-compatible client.",
+  "description": "Google Search Console MCP Server — query search analytics, inspect URLs, and manage sitemaps from Claude or any MCP-compatible client.",
   "type": "module",
   "main": "dist/index.js",
   "bin": {
     "gsc-mcp-server": "dist/index.js"
   },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/wyattxmgmt/google-search-console-mcp-server.git"
+  },
+  "homepage": "https://github.com/wyattxmgmt/google-search-console-mcp-server",
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "start": "node --env-file=.env dist/index.js",
@@ -18,10 +23,16 @@
   ],
   "keywords": [
     "mcp",
+    "mcp-server",
     "model-context-protocol",
     "google-search-console",
+    "search-console",
     "gsc",
-    "seo"
+    "seo",
+    "claude",
+    "claude-desktop",
+    "claude-code",
+    "search-analytics"
   ],
   "license": "MIT",
   "dependencies": {

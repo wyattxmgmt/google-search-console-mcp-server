@@ -1,6 +1,6 @@
-# GSC MCP Server
+# Google Search Console MCP Server
 
-An [MCP](https://modelcontextprotocol.io) server for Google Search Console. Connect it to Claude Desktop, Claude Code, or any other MCP-compatible client and ask questions about your site's search performance, sitemaps, and indexing status directly in chat.
+A [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server for Google Search Console — connect it to Claude Desktop, Claude Code, or any other MCP-compatible client and ask questions about your site's search analytics (clicks, impressions, CTR, position), sitemaps, and indexing status directly in chat.
 
 ## What it can do
 
@@ -69,8 +69,8 @@ Uses your own Google login, so it automatically sees every property you personal
 
 7. Copy `.env.example` to `.env` and set (use **absolute paths** — see the note below):
    ```
-   GSC_OAUTH_CREDENTIALS_PATH=/absolute/path/to/gsc-mcp-server/oauth-credentials.json
-   GSC_OAUTH_TOKEN_PATH=/absolute/path/to/gsc-mcp-server/.gsc-token.json
+   GSC_OAUTH_CREDENTIALS_PATH=/absolute/path/to/google-search-console-mcp-server/oauth-credentials.json
+   GSC_OAUTH_TOKEN_PATH=/absolute/path/to/google-search-console-mcp-server/.gsc-token.json
    ```
 8. Run the one-time login:
    ```bash
@@ -89,7 +89,7 @@ Uses your own Google login, so it automatically sees every property you personal
 5. In [Google Search Console](https://search.google.com/search-console), open the property → **Settings → Users and permissions → Add user** → add the service account's email as a **Full** user. Repeat for every property you want this server to see.
 6. In `.env` (absolute path, same reasoning as above):
    ```
-   GSC_SERVICE_ACCOUNT_KEY_PATH=/absolute/path/to/gsc-mcp-server/gsc-service-account.json
+   GSC_SERVICE_ACCOUNT_KEY_PATH=/absolute/path/to/google-search-console-mcp-server/gsc-service-account.json
    ```
 
 ---
@@ -97,8 +97,8 @@ Uses your own Google login, so it automatically sees every property you personal
 ## 3. Install and build
 
 ```bash
-git clone https://github.com/wyattxmgmt/gsc-mcp-server.git
-cd gsc-mcp-server
+git clone https://github.com/wyattxmgmt/google-search-console-mcp-server.git
+cd google-search-console-mcp-server
 npm install
 npm run build
 ```
@@ -121,8 +121,8 @@ The current Claude Desktop app manages local MCP servers under **Settings → De
        "gsc": {
          "command": "node",
          "args": [
-           "--env-file=/absolute/path/to/gsc-mcp-server/.env",
-           "/absolute/path/to/gsc-mcp-server/dist/index.js"
+           "--env-file=/absolute/path/to/google-search-console-mcp-server/.env",
+           "/absolute/path/to/google-search-console-mcp-server/dist/index.js"
          ]
        }
      }
@@ -142,14 +142,14 @@ Copy `.mcp.json.example` to `.mcp.json` in this project and fill in the absolute
     "gsc": {
       "command": "node",
       "args": ["--env-file=.env", "dist/index.js"],
-      "cwd": "/absolute/path/to/gsc-mcp-server"
+      "cwd": "/absolute/path/to/google-search-console-mcp-server"
     }
   }
 }
 ```
 Open Claude Code in this directory — it'll prompt you to approve the project-scoped `gsc` server on first load. To make it available in every session regardless of directory, register it globally instead:
 ```bash
-claude mcp add gsc --scope user -- node --env-file=/absolute/path/to/gsc-mcp-server/.env /absolute/path/to/gsc-mcp-server/dist/index.js
+claude mcp add gsc --scope user -- node --env-file=/absolute/path/to/google-search-console-mcp-server/.env /absolute/path/to/google-search-console-mcp-server/dist/index.js
 ```
 
 ### Any other MCP client
