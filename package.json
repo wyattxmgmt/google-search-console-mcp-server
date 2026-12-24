@@ -1,6 +1,6 @@
 {
   "name": "gsc-mcp-server",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Google Search Console MCP Server — query search analytics, inspect URLs, and manage sitemaps from Claude or any MCP-compatible client.",
   "type": "module",
   "main": "dist/index.js",

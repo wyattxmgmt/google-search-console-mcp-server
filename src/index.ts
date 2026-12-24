@@ -14,7 +14,7 @@ import {
 
 const server = new McpServer({
   name: "gsc-mcp-server",
-  version: "0.1.0",
+  version: "0.2.0",
 });
 
 function textResult(data: unknown) {
@@ -47,7 +47,7 @@ server.registerTool(
   {
     title: "Query Search Analytics",
     description:
-      "Query Google Search Console performance data (clicks, impressions, CTR, position) for a site, broken down by dimensions like query, page, country, device, or date.",
+      "Query Google Search Console performance data (clicks, impressions, CTR, position) for a site, broken down by dimensions like query, page, country, device, or date. Set scope to 'generativeAi' for AI Overviews and AI Mode data only.",
     inputSchema: {
       siteUrl: z
         .string()
@@ -59,9 +59,15 @@ server.registerTool(
         .optional()
         .describe("Dimensions to group results by"),
       searchType: z
-        .enum(["web", "image", "video", "news", "discover", "googleNews"])
+        .enum(["web", "webMultimodal", "image", "video", "news", "discover", "googleNews"])
         .optional()
         .describe("Search type to filter on, defaults to web"),
+      scope: z
+        .enum(["overall", "generativeAi"])
+        .optional()
+        .describe(
+          "'overall' (default) is all results, AI features included. 'generativeAi' is only Google's AI features (AI Overviews and AI Mode combined, or AI features in Discover): clicks, impressions and CTR from 2026-05-18, without position or the query dimension, for searchType web, webMultimodal or discover. These clicks are already part of 'overall', so never add the two together."
+        ),
       rowLimit: z.number().int().min(1).max(25000).optional().describe("Max rows to return, defaults to 1000"),
       startRow: z.number().int().min(0).optional().describe("Row offset for pagination, defaults to 0"),
       filters: z
@@ -76,7 +82,7 @@ server.registerTool(
         .describe("Optional filters to narrow results, combined with AND"),
     },
   },
-  async ({ siteUrl, startDate, endDate, dimensions, searchType, rowLimit, startRow, filters }) => {
+  async ({ siteUrl, startDate, endDate, dimensions, searchType, scope, rowLimit, startRow, filters }) => {
     try {
       const dimensionFilterGroups = filters?.length
         ? [
@@ -95,6 +101,7 @@ server.registerTool(
         endDate,
         dimensions,
         searchType,
+        scope,
         rowLimit,
         startRow,
         dimensionFilterGroups,

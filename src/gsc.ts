@@ -17,26 +17,29 @@ export interface SearchAnalyticsParams {
   startDate: string;
   endDate: string;
   dimensions?: string[];
-  searchType?: "web" | "image" | "video" | "news" | "discover" | "googleNews";
+  searchType?: "web" | "webMultimodal" | "image" | "video" | "news" | "discover" | "googleNews";
+  scope?: "overall" | "generativeAi";
   rowLimit?: number;
   startRow?: number;
   dimensionFilterGroups?: searchconsole_v1.Schema$ApiDimensionFilterGroup[];
 }
 
+// googleapis does not type "scope" yet (added to the API on 2026-12-09), but it sends the body as given.
+type SearchAnalyticsRequest = searchconsole_v1.Schema$SearchAnalyticsQueryRequest & { scope?: string };
+
 export async function querySearchAnalytics(params: SearchAnalyticsParams) {
   const sc = await getClient();
-  const res = await sc.searchanalytics.query({
-    siteUrl: params.siteUrl,
-    requestBody: {
-      startDate: params.startDate,
-      endDate: params.endDate,
-      dimensions: params.dimensions,
-      type: params.searchType,
-      rowLimit: params.rowLimit ?? 1000,
-      startRow: params.startRow ?? 0,
-      dimensionFilterGroups: params.dimensionFilterGroups,
-    },
-  });
+  const requestBody: SearchAnalyticsRequest = {
+    startDate: params.startDate,
+    endDate: params.endDate,
+    dimensions: params.dimensions,
+    type: params.searchType,
+    scope: params.scope,
+    rowLimit: params.rowLimit ?? 1000,
+    startRow: params.startRow ?? 0,
+    dimensionFilterGroups: params.dimensionFilterGroups,
+  };
+  const res = await sc.searchanalytics.query({ siteUrl: params.siteUrl, requestBody });
   return res.data.rows ?? [];
 }
 
